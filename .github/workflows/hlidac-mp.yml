@@ -4,6 +4,11 @@ on:
   schedule:
     - cron: "17 */3 * * *"  # každé 3 hodiny (čas v UTC)
   workflow_dispatch:         # ruční spuštění z karty Actions
+    inputs:
+      test:
+        description: "Test: založit zkušební issue (ověření e-mailu)"
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -17,3 +22,4 @@ jobs:
       - run: python3 .github/scripts/hlidac_mp.py
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TEST: ${{ inputs.test }}
