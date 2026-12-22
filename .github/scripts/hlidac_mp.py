@@ -26,12 +26,14 @@ def dostupnost(url):
 
 def main():
     dry_run = "--dry-run" in sys.argv
+    test = os.environ.get("TEST") == "true"  # ruční zkouška upozornění
     for nazev, url in PRODUKTY.items():
         skladem, cena = dostupnost(url)
         print(f"{'SKLADEM' if skladem else 'vyprodáno'} | {cena} Kč | {nazev}")
+        skladem = skladem or test
         if not skladem or dry_run:
             continue
-        titulek = f"Skladem na mp.cz: {nazev}"
+        titulek = f"{'TEST – ' if test else ''}Skladem na mp.cz: {nazev}"
         otevrene = subprocess.run(
             ["gh", "issue", "list", "--state", "open", "--search", titulek, "--json", "title"],
             check=True, capture_output=True, text=True).stdout
